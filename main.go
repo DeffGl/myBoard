@@ -33,7 +33,7 @@ type Current struct {
 	Humidity      int     `json:"humidity"`
 	WindSpeed     float64 `json:"wind_speed"`
 	Precipitation float64 `json:"precipitation"`
-	WeatherCode   string  `json:"weather_code"`
+	WeatherCode   int     `json:"weather_code"`
 }
 
 type DailyForecast struct {
@@ -53,7 +53,7 @@ func main() {
 		port = "8080"
 	}
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /", getWeather)
+	mux.HandleFunc("GET /", getForecast)
 	slog.Info("Сервис запущен на порту: " + port)
 	err := http.ListenAndServe(":"+port, mux)
 	if err != nil {
@@ -62,12 +62,72 @@ func main() {
 	}
 }
 
-func getWeather(w http.ResponseWriter, r *http.Request) {
+func getForecast(w http.ResponseWriter, r *http.Request) {
 
+	geocodingResponse, err := getCity()
+
+	if err != nil {
+		slog.Error("Не удалось получить данные о городе: ", "err", err)
+		return
+	}
+
+	weather, err := getWeather()
+
+	if err != nil {
+		slog.Error("Не удалось получить данные о погоде: ", "err", err)
+		return
+	}
+
+	forecast := toForecast(&geocodingResponse.Results[0], &weather)
+
+	w.Header().Set(HeaderContentType, MIMEApplicationJSON)
+	w.WriteHeader(http.StatusOK)
+
+	json.NewEncoder(w).Encode(forecast)
+
+}
+
+func toForecast(results *OMeteo.City, weather *OMeteo.Weather) WeatherResponse {
+	weatherResponse := WeatherResponse{
+		Location: Location{
+			City:      results.Name,
+			Country:   results.Country,
+			Latitude:  results.Latitude,
+			Longitude: results.Longitude,
+			Timezone:  results.TimeZone,
+		},
+		Current: Current{
+			Temperature:   weather.Current.Temperature2M,
+			FeelsLike:     weather.Current.ApparentTemperature,
+			Humidity:      weather.Current.RelativeHumidity2M,
+			WindSpeed:     weather.Current.WindSpeed10M,
+			Precipitation: weather.Current.Precipitation,
+			WeatherCode:   weather.Current.WeatherCode,
+		},
+	}
+
+	forecast := make([]DailyForecast, len(weather.Daily.Time))
+
+	for i := range forecast {
+		forecast[i] = DailyForecast{
+			Date:                     weather.Daily.Time[i],
+			TemperatureMin:           weather.Daily.Temperature2MMin[i],
+			TemperatureMax:           weather.Daily.Temperature2MMin[i],
+			PrecipitationProbability: weather.Daily.PrecipitationProbabilityMax[i],
+			WeatherCode:              weather.Daily.WeatherCode[i],
+		}
+	}
+
+	weatherResponse.Forecast = forecast
+
+	return weatherResponse
+}
+
+func getCity() (OMeteo.GeocodingResponse, error) {
 	cityResponse, err := http.Get("https://geocoding-api.open-meteo.com/v1/search?name=Novosibirsk&count=5&language=ru&format=json")
 	if err != nil {
 		slog.Error("Не удалось получить информацию о городе")
-		return
+		return OMeteo.GeocodingResponse{}, err
 	}
 	defer cityResponse.Body.Close()
 	var geocodingResponse OMeteo.GeocodingResponse
@@ -75,14 +135,18 @@ func getWeather(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		slog.Error("Не удалось прочитать ответ по городу", "err", err)
-		return
+		return OMeteo.GeocodingResponse{}, err
 	}
 
+	return geocodingResponse, nil
+}
+
+func getWeather() (OMeteo.Weather, error) {
 	weatherResponse, err := http.Get("https://api.open-meteo.com/v1/forecast?latitude=55.02259&longitude=82.93175&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FNovosibirsk&utm_source=chatgpt.com")
 
 	if err != nil {
 		slog.Error("Не удалось получить погоду: ", "err", err)
-		return
+		return OMeteo.Weather{}, err
 	}
 
 	defer weatherResponse.Body.Close()
@@ -91,15 +155,8 @@ func getWeather(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		slog.Error("Не удалось прочитать погоду: ", "err", err)
-		return
+		return OMeteo.Weather{}, err
 	}
 
-	w.Header().Set(HeaderContentType, MIMEApplicationJSON)
-	w.WriteHeader(http.StatusOK)
-
-	if err := json.NewEncoder(w).Encode(weather); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		slog.Error("Не удалось получить данные о погоде", "err", err)
-		return
-	}
+	return weather, nil
 }
