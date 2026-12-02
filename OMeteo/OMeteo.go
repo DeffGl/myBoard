@@ -45,6 +45,7 @@ type CurrentUnits struct {
 	Precipitation       string `json:"precipitation"`
 	WeatherCode         string `json:"weather_code"`
 	WindSpeed10M        string `json:"wind_speed_10m"`
+	IsDay               string `json:"is_day"`
 }
 
 type Current struct {
@@ -56,6 +57,7 @@ type Current struct {
 	Precipitation       float64 `json:"precipitation"`
 	WeatherCode         int     `json:"weather_code"`
 	WindSpeed10M        float64 `json:"wind_speed_10m"`
+	IsDay               int     `json:"is_day"`
 }
 
 type DailyUnits struct {
@@ -64,6 +66,9 @@ type DailyUnits struct {
 	Temperature2MMax            string `json:"temperature_2m_max"`
 	Temperature2MMin            string `json:"temperature_2m_min"`
 	PrecipitationProbabilityMax string `json:"precipitation_probability_max"`
+	ApparentTemperatureMin      string `json:"apparent_temperature_min"`
+	ApparentTemperatureMax      string `json:"apparent_temperature_max"`
+	WindSpeed10MMax             string `json:"wind_speed_10m_max"`
 }
 
 type Daily struct {
@@ -72,4 +77,7 @@ type Daily struct {
 	Temperature2MMax            []float64 `json:"temperature_2m_max"`
 	Temperature2MMin            []float64 `json:"temperature_2m_min"`
 	PrecipitationProbabilityMax []int     `json:"precipitation_probability_max"`
+	ApparentTemperatureMin      []float64 `json:"apparent_temperature_min"`
+	ApparentTemperatureMax      []float64 `json:"apparent_temperature_max"`
+	WindSpeed10MMax             []float64 `json:"wind_speed_10m_max"`
 }
