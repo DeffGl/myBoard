@@ -79,7 +79,14 @@ func main() {
 		port = "8080"
 	}
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /", getForecast)
+	mux.HandleFunc("GET /api/v1/weather", getForecast)
+
+	mux.Handle("/web/", http.StripPrefix("/web/", http.FileServer(http.Dir("./web"))))
+
+	mux.HandleFunc("GET /web", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/web/", http.StatusPermanentRedirect)
+	})
+
 	slog.Info("Сервис запущен на порту: " + port)
 	err := http.ListenAndServe(":"+port, mux)
 	if err != nil {
