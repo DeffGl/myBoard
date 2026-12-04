@@ -65,3 +65,18 @@ func ToForecast(results *out_api.CityInfo, weather *out_api.OpenMeteoResponse) i
 
 	return weatherResponse
 }
+
+
+func ToNews(news *out_api.News) in_api.News{
+	return in_api.News {
+		By: news.By,
+		Descendants: news.Descendants,
+		Id: news.Id,
+		Kids: news.Kids,
+		Score: news.Score,
+		Time: news.Time,
+		Title: news.Title,
+		Type: news.Type,
+		Url: news.Url,
+	}
+}
