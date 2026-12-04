@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>myBoard — Погода</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="myBoard — главная">
+        <span class="brand-mark">m</span>
+        <span>myBoard</span>
+      </a>
+      <div class="topbar-right">
+        <span class="section-label">PERSONAL DASHBOARD</span>
+        <button class="refresh-button" id="refresh-button" type="button" aria-label="Обновить погоду" title="Обновить">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="intro-row">
+      <div>
+        <p class="eyebrow">WEATHER</p>
+        <h1>Погода</h1>
+      </div>
+      <p class="updated" id="updated-at">Загружаем данные…</p>
+    </section>
+
+    <section class="weather-hero" id="weather-hero" data-theme="cloudy-day" aria-label="Текущая погода">
+      <div class="hero-atmosphere" aria-hidden="true">
+        <span class="sun-or-moon"></span>
+        <span class="cloud cloud-one"></span>
+        <span class="cloud cloud-two"></span>
+        <span class="weather-particles"></span>
+      </div>
+      <div class="hero-content">
+        <div class="location-line">
+          <span class="location-pin" aria-hidden="true">⌖</span>
+          <span id="location-name">Определяем местоположение</span>
+        </div>
+        <div class="current-main">
+          <div class="temperature-block">
+            <div class="current-temperature" id="current-temperature">—°</div>
+            <div class="current-description" id="current-description">Получаем прогноз</div>
+            <div class="feels-like" id="feels-like">Ощущается как —°</div>
+          </div>
+          <div class="current-weather-icon" id="current-icon" aria-hidden="true">☁️</div>
+        </div>
+        <div class="current-stats">
+          <div class="stat-item">
+            <span class="stat-icon" aria-hidden="true">💧</span>
+            <span class="stat-copy"><span class="stat-label">Влажность</span><strong id="humidity">—</strong></span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon" aria-hidden="true">♧</span>
+            <span class="stat-copy"><span class="stat-label">Ветер</span><strong id="wind-speed">—</strong></span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon" aria-hidden="true">☂</span>
+            <span class="stat-copy"><span class="stat-label">Осадки</span><strong id="precipitation">—</strong></span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-footer"><span id="timezone-label">Локальное время города</span><span class="live-dot"></span><span>Данные Open-Meteo</span></div>
+    </section>
+
+    <section class="forecast-section" aria-labelledby="forecast-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">COMING DAYS</p>
+          <h2 id="forecast-heading">Прогноз на 7 дней</h2>
+        </div>
+        <span class="forecast-note">Днём / ночью</span>
+      </div>
+      <div class="forecast-grid" id="forecast-list">
+        <div class="loading-card">Загружаем прогноз…</div>
+      </div>
+    </section>
+
+    <div class="error-message" id="error-message" role="alert" hidden></div>
+    <footer class="page-footer"><span>myBoard</span><span>Только то, что имеет значение сейчас.</span></footer>
+  </main>
+</body>
+</html>
