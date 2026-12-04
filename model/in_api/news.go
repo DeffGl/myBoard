@@ -2,7 +2,7 @@ package in_api
 
 type News struct {
 	By          string `json:"by"`
-	Descendants int    `json:"descendatns"`
+	Descendants int    `json:"descendants"`
 	Id          int    `json:"id"`
 	Kids        []int  `json:"kids"`
 	Score       int    `json:"score"`

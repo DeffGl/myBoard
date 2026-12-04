@@ -66,8 +66,8 @@ func GetNews(w http.ResponseWriter, r *http.Request) {
 		close(ch)
 	}()
 
-	mappedNews := make([] in_api.News, len(ids))
-
+	mappedNews := make([] in_api.News, 0, len(ids))
+	
 	for news := range ch {
 		mappedNews = append(mappedNews, mapper.ToNews(&news))
 	}
